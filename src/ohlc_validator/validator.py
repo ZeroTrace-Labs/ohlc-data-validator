@@ -6,11 +6,8 @@ from typing import Sequence
 from . import checks  # noqa: F401  (importing registers the checks)
 from .models import Bar, Issue
 from .registry import Context, registered_checks
+from .validator_constants import TIMEFRAME_SECONDS
 
-TIMEFRAME_SECONDS = {
-    "M1": 60, "M5": 300, "M15": 900, "M30": 1800,
-    "H1": 3600, "H4": 14400, "D1": 86400, "W1": 604800,
-}
 
 
 def validate(
