@@ -12,6 +12,14 @@ for issue in issues:
     print(issue.severity.value, issue.code, issue.index, issue.message)
 ```
 
+## Command line
+
+```bash
+ohlc-validate prices.csv --timeframe M5
+```
+
+The CSV needs the columns `open_time, close_time, open, high, low, close` and optionally `volume`; times are ISO 8601 with a timezone (`2026-01-05T00:00:00+00:00` or `...Z`). Exit code 0 means no errors, 1 means errors were found (or warnings with `--fail-on-warning`), 2 means the file could not be read.
+
 ## Status
 
 Early development. Checks are added one at a time, each as its own module under `src/ohlc_validator/checks/` and registered with `@register("name")`.
