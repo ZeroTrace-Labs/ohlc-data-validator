@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from datetime import datetime, timezone
 
@@ -46,6 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--timeframe", choices=sorted(TIMEFRAME_SECONDS), help="enables gap detection")
     parser.add_argument("--now", help="ISO time to treat as 'now' (default: the real clock)")
     parser.add_argument("--include-weekends", action="store_true", help="report gaps that fall in the weekend closure")
+    parser.add_argument("--format", choices=("text", "json"), default="text", help="output format (default: text)")
     parser.add_argument("--fail-on-warning", action="store_true", help="exit with 1 on warnings too")
     return parser
 
@@ -59,11 +61,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 2
     issues = validate(bars, timeframe=args.timeframe, now=now, ignore_weekends=not args.include_weekends)
-    for issue in issues:
-        print(f"{issue.severity.value:7} {issue.code:20} bar {issue.index}: {issue.message}")
     errors = sum(1 for i in issues if i.severity is Severity.ERROR)
     warnings = len(issues) - errors
-    print(f"{len(bars)} bars checked: {errors} error(s), {warnings} warning(s)")
+    if args.format == "json":
+        print(json.dumps({
+            "bars": len(bars), "errors": errors, "warnings": warnings,
+            "issues": [{"code": i.code, "severity": i.severity.value, "index": i.index, "message": i.message} for i in issues],
+        }, indent=2))
+    else:
+        for issue in issues:
+            print(f"{issue.severity.value:7} {issue.code:20} bar {issue.index}: {issue.message}")
+        print(f"{len(bars)} bars checked: {errors} error(s), {warnings} warning(s)")
     return 1 if errors or (warnings and args.fail_on_warning) else 0
 
 
