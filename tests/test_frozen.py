@@ -20,8 +20,9 @@ def test_nine_identical_bars_are_fine():
 
 
 def test_a_change_resets_the_run():
-    bars = frozen(8) + make_bars(1, price=250.0) + frozen(8)
-    assert [i.code for i in validate(bars)] == []
+    bars = frozen(17)
+    bars[8] = replace(bars[8], open=250.0, high=251.0, low=249.0, close=250.5)  # breaks the run
+    assert validate(bars) == []
 
 
 def test_varied_series_is_clean():
